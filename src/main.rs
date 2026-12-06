@@ -10,6 +10,11 @@ mod secrets;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     color_eyre::install().expect("Failed to install color_eyre");
 
+    let log_filter = tracing_subscriber::EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"));
+
+    tracing_subscriber::fmt().with_env_filter(log_filter).init();
+
     let secrets = CangrebotSecrets::from(std::env::var);
 
     let mut discord_bot = bot::setup(&secrets).await?;
